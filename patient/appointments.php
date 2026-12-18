@@ -50,22 +50,28 @@ require_once __DIR__ . '/../includes/header.php';
 
 <div class="card-header">
     <div>
-        <h1 class="card-title">My Consultation Appointments</h1>
+        <h1 class="card-title">
+            <i class="fa-solid fa-clock-rotate-left"></i> My Consultation Appointments
+        </h1>
         <p style="margin: 4px 0 0 0; color: var(--gray-500); font-size: 14px;">
             View and manage your upcoming doctor visits, booking references, and visit history.
         </p>
     </div>
     <a href="<?php echo APP_BASE_URL; ?>/patient/book.php" class="btn btn-primary" style="font-size: 14px;">
-        &#10010; Book New Appointment
+        <i class="fa-solid fa-calendar-plus"></i> Book New Appointment
     </a>
 </div>
 
 <?php if (!empty($newRef)): ?>
-    <div class="card" style="background: #f0fdf4; border-color: #bbf7d0; margin-bottom: 24px;">
+    <div class="card" style="background: var(--success-soft); border-color: var(--success-border); margin-bottom: 24px;">
         <div style="display: flex; gap: 16px; align-items: center;">
-            <div style="font-size: 36px; color: var(--success);">&#10004;</div>
+            <div style="font-size: 32px; color: var(--success);">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
             <div>
-                <h3 style="margin: 0 0 4px 0; color: #166534; font-size: 18px;">Appointment Confirmed!</h3>
+                <h3 style="margin: 0 0 4px 0; color: #166534; font-size: 18px; font-weight: 800;">
+                    Appointment Confirmed!
+                </h3>
                 <p style="margin: 0; color: #15803d; font-size: 14px;">
                     Your booking reference is <strong><code><?php echo htmlspecialchars($newRef, ENT_QUOTES, 'UTF-8'); ?></code></strong>. 
                     Please save this reference or present it to the reception desk when checking in.
@@ -102,8 +108,8 @@ require_once __DIR__ . '/../includes/header.php';
                                 <strong><code><?php echo htmlspecialchars($app['booking_reference'], ENT_QUOTES, 'UTF-8'); ?></code></strong>
                                 <?php if (!empty($app['queue_number'])): ?>
                                     <div style="margin-top: 4px;">
-                                        <span class="badge" style="background: var(--primary-light); color: var(--primary-dark); font-size: 11px;">
-                                            Ticket: <?php echo htmlspecialchars($app['queue_number'], ENT_QUOTES, 'UTF-8'); ?>
+                                        <span class="badge badge-primary" style="font-size: 11px;">
+                                            <i class="fa-solid fa-ticket"></i> Ticket: <?php echo htmlspecialchars($app['queue_number'], ENT_QUOTES, 'UTF-8'); ?>
                                         </span>
                                     </div>
                                 <?php endif; ?>
@@ -119,19 +125,31 @@ require_once __DIR__ . '/../includes/header.php';
                                 </div>
                             </td>
                             <td>
-                                <span class="badge" style="background: var(--gray-100);"><?php echo htmlspecialchars($app['room_number'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                <span class="badge badge-neutral">
+                                    <i class="fa-solid fa-door-open"></i> <?php echo htmlspecialchars($app['room_number'], ENT_QUOTES, 'UTF-8'); ?>
+                                </span>
                             </td>
                             <td>
                                 <?php if ($app['status'] === 'confirmed'): ?>
-                                    <span class="badge" style="background: var(--success-light); color: var(--success);">Confirmed</span>
+                                    <span class="badge badge-success">
+                                        <i class="fa-solid fa-circle-check"></i> Confirmed
+                                    </span>
                                 <?php elseif ($app['status'] === 'checked_in'): ?>
-                                    <span class="badge" style="background: var(--primary-light); color: var(--primary);">Checked In</span>
+                                    <span class="badge badge-primary">
+                                        <i class="fa-solid fa-ticket"></i> Checked In
+                                    </span>
                                 <?php elseif ($app['status'] === 'completed'): ?>
-                                    <span class="badge" style="background: var(--gray-100); color: var(--gray-700);">Completed</span>
+                                    <span class="badge badge-neutral">
+                                        <i class="fa-solid fa-check-double"></i> Completed
+                                    </span>
                                 <?php elseif ($app['status'] === 'cancelled'): ?>
-                                    <span class="badge" style="background: var(--danger-light); color: var(--danger);">Cancelled</span>
+                                    <span class="badge badge-danger">
+                                        <i class="fa-solid fa-ban"></i> Cancelled
+                                    </span>
                                 <?php else: ?>
-                                    <span class="badge" style="background: var(--warning-light); color: var(--warning);"><?php echo ucfirst($app['status']); ?></span>
+                                    <span class="badge badge-warning">
+                                        <i class="fa-solid fa-clock"></i> <?php echo ucfirst($app['status']); ?>
+                                    </span>
                                 <?php endif; ?>
                             </td>
                             <td>
@@ -139,8 +157,8 @@ require_once __DIR__ . '/../includes/header.php';
                                     <form method="POST" action="cancel.php" onsubmit="return confirm('Are you sure you want to cancel this appointment?');" style="display: inline;">
                                         <?php echo csrfField(); ?>
                                         <input type="hidden" name="appointment_id" value="<?php echo $app['id']; ?>">
-                                        <button type="submit" class="btn btn-secondary" style="color: var(--danger); border-color: #fecaca; padding: 6px 12px; font-size: 12px;">
-                                            Cancel
+                                        <button type="submit" class="btn btn-secondary btn-sm" style="color: var(--danger); border-color: var(--danger-border);">
+                                            <i class="fa-solid fa-ban"></i> Cancel
                                         </button>
                                     </form>
                                 <?php elseif ($isUpcoming): ?>
@@ -155,16 +173,19 @@ require_once __DIR__ . '/../includes/header.php';
             </table>
         </div>
     <?php else: ?>
-        <div style="text-align: center; padding: 40px 20px;">
-            <div style="font-size: 40px; margin-bottom: 12px; color: var(--gray-300);">&#128197;</div>
-            <h3 style="margin: 0 0 8px 0; color: var(--gray-700);">No Appointments Booked Yet</h3>
-            <p style="color: var(--gray-500); font-size: 14px; margin-bottom: 20px;">
+        <div style="text-align: center; padding: 48px 20px;">
+            <div style="width: 56px; height: 56px; border-radius: 50%; background: var(--gray-100); color: var(--gray-400); display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 16px auto;">
+                <i class="fa-solid fa-calendar-xmark"></i>
+            </div>
+            <h3 style="margin: 0 0 8px 0; color: var(--gray-800); font-size: 18px;">No Appointments Booked Yet</h3>
+            <p style="color: var(--gray-500); font-size: 14px; margin-bottom: 22px;">
                 You haven't scheduled any doctor consultations. Choose a specialist to book your first appointment.
             </p>
-            <a href="book.php" class="btn btn-primary">Schedule Consultation &rarr;</a>
+            <a href="book.php" class="btn btn-primary">
+                <i class="fa-solid fa-calendar-plus"></i> Schedule Consultation &rarr;
+            </a>
         </div>
     <?php endif; ?>
 </div>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
-

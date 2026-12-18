@@ -160,8 +160,8 @@ require_once __DIR__ . '/../includes/header.php';
     font-weight: 900;
     letter-spacing: 2px;
     color: var(--primary);
-    background: #eff6ff;
-    border: 2px solid #bfdbfe;
+    background: var(--primary-soft);
+    border: 2px solid var(--primary-border);
     border-radius: 12px;
     padding: 12px;
     margin: 16px 0;
@@ -177,17 +177,19 @@ require_once __DIR__ . '/../includes/header.php';
 <!-- Header & Quick Nav -->
 <div class="card-header no-print">
     <div>
-        <h1 class="card-title">Front Desk Patient Check-In</h1>
+        <h1 class="card-title">
+            <i class="fa-solid fa-ticket"></i> Front Desk Patient Check-In
+        </h1>
         <p style="margin: 4px 0 0 0; color: var(--gray-500); font-size: 14px;">
             Lookup scheduled arrivals, verify identities, and issue sequential physical queue tickets.
         </p>
     </div>
     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
         <a href="queue.php" class="btn btn-primary" style="font-size: 13px;">
-            &#128227; Queue Calling Desk &rarr;
+            <i class="fa-solid fa-bullhorn"></i> Queue Calling Desk &rarr;
         </a>
         <a href="<?php echo APP_BASE_URL; ?>/queue_display.php" target="_blank" class="btn btn-secondary" style="font-size: 13px;">
-            &#128250; Open Lobby Waiting Display
+            <i class="fa-solid fa-tv"></i> Open Lobby Waiting Display
         </a>
     </div>
 </div>
@@ -195,21 +197,33 @@ require_once __DIR__ . '/../includes/header.php';
 <!-- Queue Metrics Counter Bar -->
 <div class="stats-grid no-print" style="margin-bottom: 24px;">
     <div class="stat-card">
+        <div class="stat-icon-badge" style="background: var(--primary-soft); color: var(--primary);">
+            <i class="fa-solid fa-calendar-check"></i>
+        </div>
         <div class="stat-label">Expected Today</div>
         <div class="stat-value" style="color: var(--primary);"><?php echo (int)$metrics['total_today']; ?></div>
         <div class="stat-desc">Scheduled bookings</div>
     </div>
     <div class="stat-card">
+        <div class="stat-icon-badge" style="background: var(--warning-soft); color: var(--warning);">
+            <i class="fa-solid fa-hourglass-half"></i>
+        </div>
         <div class="stat-label">Currently Waiting</div>
         <div class="stat-value" style="color: var(--warning);"><?php echo (int)$metrics['waiting_count']; ?></div>
         <div class="stat-desc">In reception waiting lobby</div>
     </div>
     <div class="stat-card">
+        <div class="stat-icon-badge" style="background: #e0f2fe; color: #0284c7;">
+            <i class="fa-solid fa-stethoscope"></i>
+        </div>
         <div class="stat-label">In Consultation</div>
         <div class="stat-value" style="color: #0284c7;"><?php echo (int)$metrics['in_service_count']; ?></div>
         <div class="stat-desc">Currently in doctor rooms</div>
     </div>
     <div class="stat-card">
+        <div class="stat-icon-badge" style="background: var(--success-soft); color: var(--success);">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
         <div class="stat-label">Completed Today</div>
         <div class="stat-value" style="color: var(--success);"><?php echo (int)$metrics['completed_count']; ?></div>
         <div class="stat-desc">Discharged consultations</div>
@@ -219,19 +233,21 @@ require_once __DIR__ . '/../includes/header.php';
 <!-- Check-In Receipt Slip Modal (Triggered right after successful check-in) -->
 <?php if ($issuedTicket): ?>
     <div class="card no-print" style="background: #f8fafc; border: 2px solid var(--primary); margin-bottom: 24px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
             <div style="display: flex; align-items: center; gap: 8px; color: var(--success); font-weight: 700; font-size: 16px;">
-                <span>&#10004;</span> Check-In Confirmed &amp; Ticket Issued
+                <i class="fa-solid fa-circle-check"></i> Check-In Confirmed &amp; Ticket Issued
             </div>
-            <button type="button" onclick="window.print()" class="btn btn-primary" style="font-size: 13px; padding: 6px 14px;">
-                &#128424; Print Ticket Slip
+            <button type="button" onclick="window.print()" class="btn btn-primary" style="font-size: 13px; padding: 7px 16px;">
+                <i class="fa-solid fa-print"></i> Print Ticket Slip
             </button>
         </div>
 
         <!-- Render Printable Thermal Ticket Area -->
         <div id="ticketPrintArea">
             <div class="ticket-slip">
-                <div style="font-size: 18px; font-weight: 800; color: var(--gray-900);">✚ CITYCARE HOSPITAL</div>
+                <div style="font-size: 18px; font-weight: 800; color: var(--gray-900); display: flex; align-items: center; justify-content: center; gap: 8px;">
+                    <i class="fa-solid fa-hospital" style="color: var(--primary);"></i> CITYCARE HOSPITAL
+                </div>
                 <div style="font-size: 12px; color: var(--gray-500); margin-top: 2px;">Outpatient Department Reception</div>
                 
                 <div class="ticket-divider"></div>
@@ -243,7 +259,7 @@ require_once __DIR__ . '/../includes/header.php';
                     <?php echo htmlspecialchars($issuedTicket['queue_number'], ENT_QUOTES, 'UTF-8'); ?>
                 </div>
 
-                <div style="background: #f1f5f9; padding: 10px; border-radius: 8px; margin-bottom: 14px;">
+                <div style="background: #f1f5f9; padding: 12px; border-radius: 8px; margin-bottom: 14px;">
                     <div style="font-size: 15px; font-weight: 700; color: var(--gray-900);">
                         <?php echo htmlspecialchars($issuedTicket['doctor_name'], ENT_QUOTES, 'UTF-8'); ?>
                     </div>
@@ -286,25 +302,29 @@ require_once __DIR__ . '/../includes/header.php';
 <div class="card no-print" style="margin-bottom: 24px;">
     <form method="GET" action="checkin.php" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;">
         <div class="form-group" style="flex: 2; min-width: 240px; margin-bottom: 0;">
-            <label for="search" class="form-label">Search Arriving Patient</label>
-            <input type="text" id="search" name="search" class="form-input" 
+            <label for="search" class="form-label">
+                <i class="fa-solid fa-magnifying-glass" style="color: var(--primary);"></i> Search Arriving Patient
+            </label>
+            <input type="text" id="search" name="search" class="form-control" 
                    placeholder="Enter Booking Reference (e.g. CC-202611...), Patient Name, or Phone..."
                    value="<?php echo htmlspecialchars($searchTerm, ENT_QUOTES, 'UTF-8'); ?>">
         </div>
 
         <div class="form-group" style="flex: 1; min-width: 160px; margin-bottom: 0;">
-            <label for="date" class="form-label">Consultation Date</label>
-            <input type="date" id="date" name="date" class="form-input" 
+            <label for="date" class="form-label">
+                <i class="fa-solid fa-calendar-days" style="color: var(--primary);"></i> Consultation Date
+            </label>
+            <input type="date" id="date" name="date" class="form-control" 
                    value="<?php echo htmlspecialchars($filterDate, ENT_QUOTES, 'UTF-8'); ?>">
         </div>
 
         <div style="display: flex; gap: 8px;">
-            <button type="submit" class="btn btn-primary" style="height: 40px;">
-                &#128269; Search
+            <button type="submit" class="btn btn-primary" style="height: 42px;">
+                <i class="fa-solid fa-magnifying-glass"></i> Search
             </button>
             <?php if ($searchTerm !== '' || $filterDate !== $today): ?>
-                <a href="checkin.php" class="btn btn-secondary" style="height: 40px; display: inline-flex; align-items: center;">
-                    Reset
+                <a href="checkin.php" class="btn btn-secondary" style="height: 42px; display: inline-flex; align-items: center;">
+                    <i class="fa-solid fa-rotate-left"></i> Reset
                 </a>
             <?php endif; ?>
         </div>
@@ -316,7 +336,7 @@ require_once __DIR__ . '/../includes/header.php';
     <div class="card-header">
         <div>
             <h2 class="card-title" style="font-size: 17px;">
-                Roster for <?php echo date('l, M d, Y', strtotime($filterDate)); ?>
+                <i class="fa-solid fa-list-check"></i> Roster for <?php echo date('l, M d, Y', strtotime($filterDate)); ?>
             </h2>
             <span style="font-size: 13px; color: var(--gray-500);">
                 <?php echo count($appointments); ?> consultation(s) found
@@ -326,12 +346,14 @@ require_once __DIR__ . '/../includes/header.php';
 
     <?php if (empty($appointments)): ?>
         <div style="text-align: center; padding: 40px 20px; color: var(--gray-500);">
-            <div style="font-size: 42px; margin-bottom: 8px;">&#128197;</div>
-            <p style="margin: 0; font-size: 15px; font-weight: 600;">No appointments found matching criteria.</p>
+            <div style="width: 56px; height: 56px; border-radius: 50%; background: var(--gray-100); color: var(--gray-400); display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 16px auto;">
+                <i class="fa-solid fa-calendar-xmark"></i>
+            </div>
+            <p style="margin: 0; font-size: 15px; font-weight: 700; color: var(--gray-700);">No appointments found matching criteria.</p>
             <p style="margin: 4px 0 0 0; font-size: 13px;">Check the date filter or verify the booking reference.</p>
         </div>
     <?php else: ?>
-        <div style="overflow-x: auto;">
+        <div class="table-responsive">
             <table class="table">
                 <thead>
                     <tr>
@@ -346,10 +368,7 @@ require_once __DIR__ . '/../includes/header.php';
                 </thead>
                 <tbody>
                     <?php foreach ($appointments as $app): ?>
-                        <?php
-                        $isCheckedIn = !empty($app['queue_number']);
-                        $statusClass = 'status-' . htmlspecialchars($app['status'], ENT_QUOTES, 'UTF-8');
-                        ?>
+                        <?php $isCheckedIn = !empty($app['queue_number']); ?>
                         <tr>
                             <td>
                                 <strong><?php echo date('h:i A', strtotime($app['start_time'])); ?></strong>
@@ -357,11 +376,11 @@ require_once __DIR__ . '/../includes/header.php';
                             </td>
                             <td>
                                 <?php if ($isCheckedIn): ?>
-                                    <span class="badge" style="font-size: 15px; font-weight: 800; background: #e0f2fe; color: #0369a1; padding: 4px 10px; border: 1px solid #bae6fd;">
-                                        <?php echo htmlspecialchars($app['queue_number'], ENT_QUOTES, 'UTF-8'); ?>
+                                    <span class="badge badge-primary" style="font-size: 14px; font-weight: 800; padding: 4px 10px;">
+                                        <i class="fa-solid fa-ticket"></i> <?php echo htmlspecialchars($app['queue_number'], ENT_QUOTES, 'UTF-8'); ?>
                                     </span>
                                 <?php else: ?>
-                                    <span style="color: var(--gray-400); font-size: 12px;">Not issued</span>
+                                    <span style="color: var(--gray-400); font-size: 12px; font-style: italic;">Not issued</span>
                                 <?php endif; ?>
                             </td>
                             <td>
@@ -370,28 +389,41 @@ require_once __DIR__ . '/../includes/header.php';
                                 </strong>
                             </td>
                             <td>
-                                <div style="font-weight: 600; color: var(--gray-900);">
+                                <div style="font-weight: 700; color: var(--gray-900);">
                                     <?php echo htmlspecialchars($app['patient_name'], ENT_QUOTES, 'UTF-8'); ?>
                                 </div>
                                 <div style="font-size: 12px; color: var(--gray-500);">
-                                    <?php echo htmlspecialchars($app['patient_phone'] ?? 'No phone', ENT_QUOTES, 'UTF-8'); ?>
+                                    <i class="fa-solid fa-phone" style="font-size: 11px;"></i> <?php echo htmlspecialchars($app['patient_phone'] ?? 'No phone', ENT_QUOTES, 'UTF-8'); ?>
                                 </div>
                             </td>
                             <td>
-                                <div style="font-weight: 600;">
+                                <div style="font-weight: 700;">
                                     <?php echo htmlspecialchars($app['doctor_name'], ENT_QUOTES, 'UTF-8'); ?>
                                 </div>
                                 <div style="font-size: 12px; color: var(--gray-500);">
                                     <?php echo htmlspecialchars($app['specialty'], ENT_QUOTES, 'UTF-8'); ?> &bull; 
-                                    <strong style="color: var(--gray-700);"><?php echo htmlspecialchars($app['room_number'], ENT_QUOTES, 'UTF-8'); ?></strong>
+                                    <strong style="color: var(--gray-700);"><i class="fa-solid fa-door-open"></i> <?php echo htmlspecialchars($app['room_number'], ENT_QUOTES, 'UTF-8'); ?></strong>
                                 </div>
                             </td>
                             <td>
-                                <span class="status-badge <?php echo $statusClass; ?>">
-                                    <?php echo ucfirst(str_replace('_', ' ', $app['status'])); ?>
-                                </span>
+                                <?php if ($app['status'] === 'checked_in'): ?>
+                                    <span class="badge badge-primary">
+                                        <i class="fa-solid fa-circle-check"></i> Checked In
+                                    </span>
+                                <?php elseif ($app['status'] === 'completed'): ?>
+                                    <span class="badge badge-neutral">
+                                        <i class="fa-solid fa-check-double"></i> Completed
+                                    </span>
+                                <?php elseif ($app['status'] === 'confirmed'): ?>
+                                    <span class="badge badge-success">
+                                        <i class="fa-solid fa-clock"></i> Confirmed
+                                    </span>
+                                <?php else: ?>
+                                    <span class="badge badge-neutral"><?php echo ucfirst($app['status']); ?></span>
+                                <?php endif; ?>
+
                                 <?php if ($isCheckedIn && !empty($app['checked_in_at'])): ?>
-                                    <div style="font-size: 11px; color: var(--gray-500); margin-top: 2px;">
+                                    <div style="font-size: 11px; color: var(--gray-500); margin-top: 3px;">
                                         Arr: <?php echo date('h:i A', strtotime($app['checked_in_at'])); ?>
                                     </div>
                                 <?php endif; ?>
@@ -402,13 +434,13 @@ require_once __DIR__ . '/../includes/header.php';
                                         <?php echo csrfField(); ?>
                                         <input type="hidden" name="action" value="check_in">
                                         <input type="hidden" name="appointment_id" value="<?php echo (int)$app['id']; ?>">
-                                        <button type="submit" class="btn btn-primary" style="padding: 6px 12px; font-size: 12px; font-weight: 700;">
-                                            &#127919; Check In &amp; Issue Ticket
+                                        <button type="submit" class="btn btn-primary btn-sm">
+                                            <i class="fa-solid fa-ticket"></i> Check In &amp; Issue Ticket
                                         </button>
                                     </form>
                                 <?php elseif ($isCheckedIn): ?>
-                                    <span style="font-size: 12px; color: var(--success); font-weight: 600;">
-                                        &#10004; Checked In (<?php echo htmlspecialchars($app['queue_status'] ?? 'waiting', ENT_QUOTES, 'UTF-8'); ?>)
+                                    <span style="font-size: 12px; color: var(--success); font-weight: 700;">
+                                        <i class="fa-solid fa-circle-check"></i> Checked In (<?php echo htmlspecialchars($app['queue_status'] ?? 'waiting', ENT_QUOTES, 'UTF-8'); ?>)
                                     </span>
                                 <?php else: ?>
                                     <span style="font-size: 12px; color: var(--gray-400);">
@@ -425,4 +457,3 @@ require_once __DIR__ . '/../includes/header.php';
 </div>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
-

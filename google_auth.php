@@ -72,7 +72,7 @@ require_once __DIR__ . '/includes/header.php';
 
         <?php if (!empty($error)): ?>
             <div class="alert alert-danger">
-                <span>&#10008;</span>
+                <i class="fa-solid fa-circle-xmark"></i>
                 <div><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></div>
             </div>
         <?php endif; ?>
@@ -115,7 +115,7 @@ require_once __DIR__ . '/includes/header.php';
         <!-- Custom Google Account Form -->
         <details style="margin-bottom: 20px; font-size: 13px;">
             <summary style="cursor: pointer; color: var(--primary); font-weight: 600; padding: 6px 0;">
-                &#10010; Use another Google Account (custom email)
+                <i class="fa-solid fa-rotate"></i> Use another Google Account (custom email)
             </summary>
             <form method="POST" action="google_auth.php" style="margin-top: 14px; background: var(--gray-50); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--gray-200);">
                 <input type="hidden" name="action" value="simulate">

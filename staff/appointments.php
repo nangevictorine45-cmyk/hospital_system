@@ -1,7 +1,7 @@
 <?php
 /**
  * =============================================================================
- * CityCare Hospital - Clinical Staff Master Appointment Roster
+ * CityCare Hospital - Master Clinic Appointment Roster
  * =============================================================================
  */
 
@@ -23,9 +23,32 @@ $filterDoctor = isset($_GET['doctor_id']) ? (int)$_GET['doctor_id'] : 0;
 $filterStatus = isset($_GET['status']) ? trim((string)$_GET['status']) : '';
 $search       = isset($_GET['q']) ? trim((string)$_GET['q']) : '';
 
-$doctors = getDoctors(false);
+$whereClauses = ['1=1'];
+$params = [];
 
-$sql = "
+if (!empty($filterDate)) {
+    $whereClauses[] = 'a.appointment_date = :app_date';
+    $params[':app_date'] = $filterDate;
+}
+
+if ($filterDoctor > 0) {
+    $whereClauses[] = 'a.doctor_id = :doc_id';
+    $params[':doc_id'] = $filterDoctor;
+}
+
+if (!empty($filterStatus)) {
+    $whereClauses[] = 'a.status = :status';
+    $params[':status'] = $filterStatus;
+}
+
+if (!empty($search)) {
+    $whereClauses[] = '(a.booking_reference LIKE :search OR u.full_name LIKE :search OR u.email LIKE :search)';
+    $params[':search'] = "%{$search}%";
+}
+
+$whereSql = implode(' AND ', $whereClauses);
+
+$stmt = $pdo->prepare("
     SELECT 
         a.id,
         a.booking_reference,
@@ -34,7 +57,6 @@ $sql = "
         a.end_time,
         a.status,
         a.created_at,
-        u.id AS patient_id,
         u.full_name AS patient_name,
         u.email AS patient_email,
         u.phone AS patient_phone,
@@ -47,35 +69,13 @@ $sql = "
     JOIN users u ON a.patient_id = u.id
     JOIN doctors d ON a.doctor_id = d.id
     LEFT JOIN queue_entries q ON a.id = q.appointment_id
-    WHERE 1=1
-";
-$params = [];
-
-if ($filterDate !== '') {
-    $sql .= " AND a.appointment_date = :app_date";
-    $params[':app_date'] = $filterDate;
-}
-
-if ($filterDoctor > 0) {
-    $sql .= " AND a.doctor_id = :doc_id";
-    $params[':doc_id'] = $filterDoctor;
-}
-
-if ($filterStatus !== '') {
-    $sql .= " AND a.status = :status";
-    $params[':status'] = $filterStatus;
-}
-
-if ($search !== '') {
-    $sql .= " AND (a.booking_reference LIKE :search OR u.full_name LIKE :search OR u.phone LIKE :search)";
-    $params[':search'] = "%{$search}%";
-}
-
-$sql .= " ORDER BY a.appointment_date ASC, a.start_time ASC";
-
-$stmt = $pdo->prepare($sql);
+    WHERE {$whereSql}
+    ORDER BY a.appointment_date DESC, a.start_time ASC
+");
 $stmt->execute($params);
 $appointments = $stmt->fetchAll();
+
+$doctors = getDoctors(true);
 
 $pageTitle = 'Master Appointment Roster';
 require_once __DIR__ . '/../includes/header.php';
@@ -83,28 +83,37 @@ require_once __DIR__ . '/../includes/header.php';
 
 <div class="card-header">
     <div>
-        <h1 class="card-title">Master Appointment Roster</h1>
+        <h1 class="card-title">
+            <i class="fa-solid fa-clipboard-list"></i> Master Clinic Appointment Roster
+        </h1>
         <p style="margin: 4px 0 0 0; color: var(--gray-500); font-size: 14px;">
-            Clinical front-desk consultation registry and patient check-in lookup.
+            Full clinical schedule across all medical specialists, booking references, and queue statuses.
         </p>
     </div>
     <div style="display: flex; gap: 8px;">
-        <a href="<?php echo APP_BASE_URL; ?>/staff/dashboard.php" class="btn btn-secondary" style="font-size: 13px;">
-            &larr; Return to Staff Desk
+        <a href="checkin.php" class="btn btn-secondary" style="font-size: 13px;">
+            <i class="fa-solid fa-ticket"></i> Front Desk Check-In
+        </a>
+        <a href="queue.php" class="btn btn-primary" style="font-size: 13px;">
+            <i class="fa-solid fa-bullhorn"></i> Calling Desk
         </a>
     </div>
 </div>
 
-<!-- Filter Control Bar -->
-<div class="card" style="padding: 18px; margin-bottom: 20px;">
+<!-- Filters Form -->
+<div class="card" style="margin-bottom: 24px; padding: 20px;">
     <form method="GET" action="appointments.php" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;">
         <div style="flex: 1; min-width: 140px;">
-            <label class="form-label">Consultation Date</label>
+            <label class="form-label">
+                <i class="fa-solid fa-calendar-days" style="color: var(--primary);"></i> Consultation Date
+            </label>
             <input type="date" name="date" class="form-control" value="<?php echo htmlspecialchars($filterDate, ENT_QUOTES, 'UTF-8'); ?>">
         </div>
 
         <div style="flex: 1; min-width: 180px;">
-            <label class="form-label">Doctor</label>
+            <label class="form-label">
+                <i class="fa-solid fa-user-doctor" style="color: var(--primary);"></i> Doctor
+            </label>
             <select name="doctor_id" class="form-control">
                 <option value="0">All Specialists</option>
                 <?php foreach ($doctors as $doc): ?>
@@ -116,7 +125,9 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
 
         <div style="flex: 1; min-width: 140px;">
-            <label class="form-label">Status</label>
+            <label class="form-label">
+                <i class="fa-solid fa-sliders" style="color: var(--primary);"></i> Status
+            </label>
             <select name="status" class="form-control">
                 <option value="">All Statuses</option>
                 <option value="confirmed" <?php echo ($filterStatus === 'confirmed') ? 'selected' : ''; ?>>Confirmed</option>
@@ -127,23 +138,27 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
 
         <div style="flex: 1.5; min-width: 180px;">
-            <label class="form-label">Search</label>
+            <label class="form-label">
+                <i class="fa-solid fa-magnifying-glass" style="color: var(--primary);"></i> Search
+            </label>
             <input type="text" name="q" class="form-control" placeholder="Booking Ref or Patient Name" value="<?php echo htmlspecialchars($search, ENT_QUOTES, 'UTF-8'); ?>">
         </div>
 
-        <div>
-            <button type="submit" class="btn btn-primary" style="padding: 10px 18px;">
-                &#128269; Filter Roster
+        <div style="display: flex; gap: 8px;">
+            <button type="submit" class="btn btn-primary" style="height: 42px;">
+                <i class="fa-solid fa-filter"></i> Filter Roster
             </button>
-            <a href="appointments.php" class="btn btn-secondary" style="padding: 10px 14px;">Reset</a>
+            <a href="appointments.php" class="btn btn-secondary" style="height: 42px; display: inline-flex; align-items: center;">
+                <i class="fa-solid fa-rotate-left"></i> Reset
+            </a>
         </div>
     </form>
 </div>
 
 <!-- Appointments Table -->
 <div class="card">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-        <h2 style="font-size: 16px; margin: 0; color: var(--gray-800);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+        <h2 style="font-size: 16px; margin: 0; color: var(--gray-900); font-weight: 800;">
             Matching Bookings (<?php echo count($appointments); ?> records)
         </h2>
         <span style="font-size: 13px; color: var(--gray-500);">
@@ -180,32 +195,34 @@ require_once __DIR__ . '/../includes/header.php';
                                 <div style="font-size: 12px; color: var(--gray-500);"><?php echo htmlspecialchars($a['patient_phone'], ENT_QUOTES, 'UTF-8'); ?></div>
                             </td>
                             <td>
-                                <div><?php echo htmlspecialchars($a['doctor_name'], ENT_QUOTES, 'UTF-8'); ?></div>
+                                <div><strong><?php echo htmlspecialchars($a['doctor_name'], ENT_QUOTES, 'UTF-8'); ?></strong></div>
                                 <div style="font-size: 11px; color: var(--gray-500);"><?php echo htmlspecialchars($a['doctor_specialty'], ENT_QUOTES, 'UTF-8'); ?></div>
                             </td>
                             <td>
-                                <span class="badge" style="background: var(--gray-100);"><?php echo htmlspecialchars($a['room_number'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                <span class="badge badge-neutral">
+                                    <i class="fa-solid fa-door-open"></i> <?php echo htmlspecialchars($a['room_number'], ENT_QUOTES, 'UTF-8'); ?>
+                                </span>
                             </td>
                             <td>
                                 <?php if ($a['status'] === 'confirmed'): ?>
-                                    <span class="badge" style="background: var(--success-light); color: var(--success);">Confirmed</span>
+                                    <span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Confirmed</span>
                                 <?php elseif ($a['status'] === 'checked_in'): ?>
-                                    <span class="badge" style="background: var(--primary-light); color: var(--primary);">Checked In</span>
+                                    <span class="badge badge-primary"><i class="fa-solid fa-ticket"></i> Checked In</span>
                                 <?php elseif ($a['status'] === 'completed'): ?>
-                                    <span class="badge" style="background: var(--gray-100); color: var(--gray-700);">Completed</span>
+                                    <span class="badge badge-neutral"><i class="fa-solid fa-check-double"></i> Completed</span>
                                 <?php elseif ($a['status'] === 'cancelled'): ?>
-                                    <span class="badge" style="background: var(--danger-light); color: var(--danger);">Cancelled</span>
+                                    <span class="badge badge-danger"><i class="fa-solid fa-ban"></i> Cancelled</span>
                                 <?php else: ?>
-                                    <span class="badge"><?php echo ucfirst($a['status']); ?></span>
+                                    <span class="badge badge-warning"><i class="fa-solid fa-clock"></i> <?php echo ucfirst($a['status']); ?></span>
                                 <?php endif; ?>
                             </td>
                             <td>
                                 <?php if (!empty($a['queue_number'])): ?>
-                                    <span class="badge" style="background: var(--primary); color: white; font-weight: 700;">
-                                        #<?php echo htmlspecialchars($a['queue_number'], ENT_QUOTES, 'UTF-8'); ?>
+                                    <span class="badge badge-primary" style="font-weight: 800;">
+                                        <i class="fa-solid fa-ticket"></i> #<?php echo htmlspecialchars($a['queue_number'], ENT_QUOTES, 'UTF-8'); ?>
                                     </span>
                                 <?php else: ?>
-                                    <span style="font-size: 12px; color: var(--gray-400);">Not issued</span>
+                                    <span style="font-size: 12px; color: var(--gray-400); font-style: italic;">Not issued</span>
                                 <?php endif; ?>
                             </td>
                         </tr>
@@ -214,11 +231,10 @@ require_once __DIR__ . '/../includes/header.php';
             </table>
         </div>
     <?php else: ?>
-        <p style="text-align: center; color: var(--gray-500); padding: 30px 0; margin: 0;">
-            No appointments found matching the current search criteria.
+        <p style="text-align: center; color: var(--gray-500); padding: 36px 0; margin: 0; font-size: 14px;">
+            <i class="fa-solid fa-magnifying-glass" style="margin-right: 6px;"></i> No appointments found matching the current search criteria.
         </p>
     <?php endif; ?>
 </div>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
-

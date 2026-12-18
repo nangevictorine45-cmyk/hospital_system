@@ -24,6 +24,7 @@ $baseUrl = defined('APP_BASE_URL') ? APP_BASE_URL : '/hospital_system';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Live Queue Display - CityCare Hospital</title>
     <link rel="stylesheet" href="<?php echo $baseUrl; ?>/assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         body {
             background: #0f172a;
@@ -64,7 +65,7 @@ $baseUrl = defined('APP_BASE_URL') ? APP_BASE_URL : '/hospital_system';
             align-items: center;
             justify-content: center;
             border-radius: 12px;
-            box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4);
+            box-shadow: 0 4px 14px rgba(14, 202, 212, 0.4);
         }
 
         .display-title {
@@ -85,7 +86,7 @@ $baseUrl = defined('APP_BASE_URL') ? APP_BASE_URL : '/hospital_system';
             font-family: monospace;
             font-size: 28px;
             font-weight: 800;
-            color: #38bdf8;
+            color: #0ecad4;
             background: #0f172a;
             padding: 8px 18px;
             border-radius: 8px;
@@ -123,15 +124,15 @@ $baseUrl = defined('APP_BASE_URL') ? APP_BASE_URL : '/hospital_system';
         }
 
         .room-card.calling-pulse {
-            border-color: #38bdf8;
-            box-shadow: 0 0 35px rgba(56, 189, 248, 0.45);
+            border-color: #0ecad4;
+            box-shadow: 0 0 35px rgba(14, 202, 212, 0.45);
             animation: pulseGlow 2s infinite;
         }
 
         @keyframes pulseGlow {
-            0% { transform: scale(1); box-shadow: 0 0 25px rgba(56, 189, 248, 0.3); }
-            50% { transform: scale(1.015); box-shadow: 0 0 45px rgba(56, 189, 248, 0.6); }
-            100% { transform: scale(1); box-shadow: 0 0 25px rgba(56, 189, 248, 0.3); }
+            0% { transform: scale(1); box-shadow: 0 0 25px rgba(14, 202, 212, 0.3); }
+            50% { transform: scale(1.015); box-shadow: 0 0 45px rgba(14, 202, 212, 0.6); }
+            100% { transform: scale(1); box-shadow: 0 0 25px rgba(14, 202, 212, 0.3); }
         }
 
         .room-header {
@@ -181,7 +182,7 @@ $baseUrl = defined('APP_BASE_URL') ? APP_BASE_URL : '/hospital_system';
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 1.5px;
-            color: #38bdf8;
+            color: #0ecad4;
             margin-bottom: 4px;
         }
 
@@ -189,10 +190,10 @@ $baseUrl = defined('APP_BASE_URL') ? APP_BASE_URL : '/hospital_system';
             font-size: 64px;
             font-weight: 900;
             letter-spacing: 3px;
-            color: #38bdf8;
+            color: #0ecad4;
             line-height: 1;
             margin: 8px 0;
-            text-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+            text-shadow: 0 0 20px rgba(14, 202, 212, 0.4);
         }
 
         .serving-patient {
@@ -264,6 +265,36 @@ $baseUrl = defined('APP_BASE_URL') ? APP_BASE_URL : '/hospital_system';
         .sound-toggle-btn:hover {
             background: #475569;
         }
+
+        /* Mobile & Tablet Responsiveness for Waiting Display */
+        @media (max-width: 768px) {
+            .display-header {
+                padding: 14px 16px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+            .display-header > div:last-child {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .display-container {
+                padding: 16px;
+            }
+            .rooms-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            .display-title {
+                font-size: 20px;
+            }
+            .display-footer {
+                padding: 12px 16px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -271,7 +302,7 @@ $baseUrl = defined('APP_BASE_URL') ? APP_BASE_URL : '/hospital_system';
     <!-- Top Display Header -->
     <header class="display-header">
         <div class="display-brand">
-            <div class="display-logo-icon">&#10010;</div>
+            <div class="display-logo-icon"><i class="fa-solid fa-hospital"></i></div>
             <div>
                 <h1 class="display-title">CityCare Hospital</h1>
                 <div class="display-subtitle">Main Outpatient Waiting Lobby &bull; Real-Time Consultation Queue</div>
@@ -280,7 +311,7 @@ $baseUrl = defined('APP_BASE_URL') ? APP_BASE_URL : '/hospital_system';
 
         <div style="display: flex; align-items: center; gap: 16px;">
             <button type="button" class="sound-toggle-btn" id="soundToggleBtn" onclick="toggleAudioChime()">
-                <span id="soundIcon">&#128266;</span>
+                <span id="soundIcon"><i class="fa-solid fa-volume-high"></i></span>
                 <span id="soundText">Chime: ON</span>
             </button>
             <div class="live-clock" id="digitalClock">--:--:--</div>
@@ -292,7 +323,7 @@ $baseUrl = defined('APP_BASE_URL') ? APP_BASE_URL : '/hospital_system';
         <div class="rooms-grid" id="roomsContainer">
             <!-- Dynamically populated via AJAX polling -->
             <div style="grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: #94a3b8;">
-                <div style="font-size: 32px; margin-bottom: 12px;">&#8987;</div>
+                <div style="font-size: 32px; margin-bottom: 12px;"><i class="fa-solid fa-hourglass-half"></i></div>
                 <div style="font-size: 18px; font-weight: 600;">Connecting to CityCare Hospital Queue Engine...</div>
             </div>
         </div>
@@ -301,7 +332,7 @@ $baseUrl = defined('APP_BASE_URL') ? APP_BASE_URL : '/hospital_system';
     <!-- Bottom Footer -->
     <footer class="display-footer">
         <div>
-            &#128161; Please hold your ticket slip. When your number appears, proceed promptly to the indicated consultation room.
+            <i class="fa-solid fa-lightbulb"></i> Please hold your ticket slip. When your number appears, proceed promptly to the indicated consultation room.
         </div>
         <div style="display: flex; align-items: center; gap: 14px;">
             <span id="feedStatus" style="color: #4ade80;">● Live Connected</span>
@@ -367,11 +398,11 @@ $baseUrl = defined('APP_BASE_URL') ? APP_BASE_URL : '/hospital_system';
             const icon = document.getElementById('soundIcon');
             const text = document.getElementById('soundText');
             if (audioEnabled) {
-                icon.textContent = '🔊';
+                icon.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
                 text.textContent = 'Chime: ON';
                 playChimeSound(); // Play test chime
             } else {
-                icon.textContent = '🔇';
+                icon.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
                 text.textContent = 'Chime: OFF';
             }
         }
@@ -388,11 +419,11 @@ $baseUrl = defined('APP_BASE_URL') ? APP_BASE_URL : '/hospital_system';
                 }
 
                 renderRooms(data.rooms);
-                document.getElementById('feedStatus').textContent = '● Live Connected';
+                document.getElementById('feedStatus').innerHTML = '<i class="fa-solid fa-circle" style="font-size: 8px; vertical-align: middle;"></i> Live Connected';
                 document.getElementById('feedStatus').style.color = '#4ade80';
             } catch (err) {
                 console.warn('Queue feed polling error:', err);
-                document.getElementById('feedStatus').textContent = '⚠️ Reconnecting...';
+                document.getElementById('feedStatus').innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Reconnecting...';
                 document.getElementById('feedStatus').style.color = '#f59e0b';
             }
         }

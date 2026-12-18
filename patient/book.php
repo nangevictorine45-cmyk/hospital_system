@@ -68,19 +68,21 @@ require_once __DIR__ . '/../includes/header.php';
 
 <div class="card-header">
     <div>
-        <h1 class="card-title">Book a Doctor Consultation</h1>
+        <h1 class="card-title">
+            <i class="fa-solid fa-calendar-plus"></i> Book a Doctor Consultation
+        </h1>
         <p style="margin: 4px 0 0 0; color: var(--gray-500); font-size: 14px;">
             Select a medical specialist, choose an available day, and reserve a 20-minute consultation slot.
         </p>
     </div>
     <a href="<?php echo APP_BASE_URL; ?>/doctors.php" class="btn btn-secondary" style="font-size: 13px;">
-        &larr; View Doctor Qualifications
+        <i class="fa-solid fa-user-doctor"></i> View Doctor Qualifications
     </a>
 </div>
 
 <?php if (!empty($errorMessage)): ?>
     <div class="alert alert-danger">
-        <span>&#10008;</span>
+        <span class="alert-icon"><i class="fa-solid fa-circle-xmark"></i></span>
         <div><?php echo htmlspecialchars($errorMessage, ENT_QUOTES, 'UTF-8'); ?></div>
     </div>
 <?php endif; ?>
@@ -88,15 +90,17 @@ require_once __DIR__ . '/../includes/header.php';
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px;">
     <!-- Step 1 & 2: Selection Form -->
     <div class="card">
-        <h2 style="font-size: 17px; margin: 0 0 16px 0; color: var(--primary-dark);">
-            1. Consultation Details
+        <h2 style="font-size: 17px; font-weight: 800; margin: 0 0 18px 0; color: var(--primary-dark); display: flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-clipboard-check"></i> 1. Consultation Details
         </h2>
 
         <form method="POST" action="book.php" id="bookingForm">
             <?php echo csrfField(); ?>
 
             <div class="form-group">
-                <label for="doctor_id" class="form-label">Select Specialist Doctor *</label>
+                <label for="doctor_id" class="form-label">
+                    <i class="fa-solid fa-user-doctor" style="color: var(--primary); margin-right: 4px;"></i> Select Specialist Doctor *
+                </label>
                 <select id="doctor_id" name="doctor_id" class="form-control" onchange="refreshSlots()" required>
                     <?php foreach ($doctors as $d): ?>
                         <option value="<?php echo $d['id']; ?>" <?php echo ($selectedDoctorId === (int)$d['id']) ? 'selected' : ''; ?>>
@@ -107,7 +111,9 @@ require_once __DIR__ . '/../includes/header.php';
             </div>
 
             <div class="form-group">
-                <label for="appointment_date" class="form-label">Consultation Date *</label>
+                <label for="appointment_date" class="form-label">
+                    <i class="fa-solid fa-calendar-days" style="color: var(--primary); margin-right: 4px;"></i> Consultation Date *
+                </label>
                 <input 
                     type="date" 
                     id="appointment_date" 
@@ -119,50 +125,96 @@ require_once __DIR__ . '/../includes/header.php';
                     onchange="refreshSlots()"
                     required
                 >
-                <div style="font-size: 12px; color: var(--gray-500); margin-top: 4px;">
-                    Appointments may be booked up to <?php echo $maxDays; ?> days in advance.
+                <div style="font-size: 12px; color: var(--gray-500); margin-top: 5px;">
+                    <i class="fa-solid fa-circle-info"></i> Appointments may be booked up to <?php echo $maxDays; ?> days in advance.
                 </div>
             </div>
 
             <div class="form-group" style="margin-top: 24px;">
-                <label class="form-label">Select Available 20-Minute Time Slot *</label>
+                <label class="form-label">
+                    <i class="fa-solid fa-clock" style="color: var(--primary); margin-right: 4px;"></i> Select Available 20-Minute Time Slot *
+                </label>
                 <div id="slotsContainer">
                     <?php if (!empty($slotsResult['slots'])): ?>
                         <?php 
-                        $hasAvailable = false; 
+                        $morningSlots = [];
+                        $afternoonSlots = [];
+                        $hasAvailable = false;
+                        foreach ($slotsResult['slots'] as $slot) {
+                            if ($slot['is_available']) {
+                                $hasAvailable = true;
+                            }
+                            $hour = (int)substr($slot['start_time'], 0, 2);
+                            if ($hour < 12) {
+                                $morningSlots[] = $slot;
+                            } else {
+                                $afternoonSlots[] = $slot;
+                            }
+                        }
                         ?>
-                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 10px; margin-top: 8px;">
-                            <?php foreach ($slotsResult['slots'] as $slot): ?>
-                                <?php if ($slot['is_available']): $hasAvailable = true; ?>
-                                    <label style="display: block; cursor: pointer;">
-                                        <input type="radio" name="start_time" value="<?php echo $slot['start_time']; ?>" style="display: none;" onchange="updateSelectedSlot(this)" required>
-                                        <div class="slot-pill slot-available">
+
+                        <?php if (!empty($morningSlots)): ?>
+                            <div style="font-size: 11.5px; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.5px; margin: 10px 0 6px 0; display: flex; align-items: center; gap: 6px;">
+                                <i class="fa-solid fa-sun" style="color: #f59e0b;"></i> Morning Consultation Slots
+                            </div>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 10px; margin-bottom: 14px;">
+                                <?php foreach ($morningSlots as $slot): ?>
+                                    <?php if ($slot['is_available']): ?>
+                                        <label style="display: block; cursor: pointer; margin: 0;">
+                                            <input type="radio" name="start_time" value="<?php echo $slot['start_time']; ?>" style="display: none;" onchange="updateSelectedSlot(this)" required>
+                                            <div class="slot-pill slot-available">
+                                                <?php echo $slot['display_time']; ?>
+                                            </div>
+                                        </label>
+                                    <?php else: ?>
+                                        <div class="slot-pill slot-unavailable" title="<?php echo $slot['is_booked'] ? 'Already reserved' : 'Slot passed'; ?>">
                                             <?php echo $slot['display_time']; ?>
                                         </div>
-                                    </label>
-                                <?php else: ?>
-                                    <div class="slot-pill slot-unavailable" title="<?php echo $slot['is_booked'] ? 'Already reserved' : 'Slot passed'; ?>">
-                                        <?php echo $slot['display_time']; ?>
-                                    </div>
-                                <?php endif; ?>
-                            <?php endforeach; ?>
-                        </div>
+                                    <?php endif; ?>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
+
+                        <?php if (!empty($afternoonSlots)): ?>
+                            <div style="font-size: 11.5px; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.5px; margin: 10px 0 6px 0; display: flex; align-items: center; gap: 6px;">
+                                <i class="fa-solid fa-cloud-sun" style="color: var(--primary);"></i> Afternoon Consultation Slots
+                            </div>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 10px;">
+                                <?php foreach ($afternoonSlots as $slot): ?>
+                                    <?php if ($slot['is_available']): ?>
+                                        <label style="display: block; cursor: pointer; margin: 0;">
+                                            <input type="radio" name="start_time" value="<?php echo $slot['start_time']; ?>" style="display: none;" onchange="updateSelectedSlot(this)" required>
+                                            <div class="slot-pill slot-available">
+                                                <?php echo $slot['display_time']; ?>
+                                            </div>
+                                        </label>
+                                    <?php else: ?>
+                                        <div class="slot-pill slot-unavailable" title="<?php echo $slot['is_booked'] ? 'Already reserved' : 'Slot passed'; ?>">
+                                            <?php echo $slot['display_time']; ?>
+                                        </div>
+                                    <?php endif; ?>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
+
                         <?php if (!$hasAvailable): ?>
-                            <div class="alert alert-warning" style="margin-top: 12px;">
-                                All consultation slots for this date are fully reserved or have passed. Please select another date.
+                            <div class="alert alert-warning" style="margin-top: 14px;">
+                                <span class="alert-icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                                <div>All consultation slots for this date are fully reserved or have passed. Please select another date.</div>
                             </div>
                         <?php endif; ?>
                     <?php else: ?>
                         <div class="alert alert-info" style="margin-top: 10px;">
-                            <?php echo htmlspecialchars($slotsResult['message'] ?? 'No shifts found on this date.'); ?>
+                            <span class="alert-icon"><i class="fa-solid fa-circle-info"></i></span>
+                            <div><?php echo htmlspecialchars($slotsResult['message'] ?? 'No shifts found on this date.'); ?></div>
                         </div>
                     <?php endif; ?>
                 </div>
             </div>
 
             <div style="margin-top: 28px;">
-                <button type="submit" id="submitBtn" class="btn btn-primary btn-block" style="padding: 14px; font-size: 15px;">
-                    &#128197; Confirm &amp; Schedule Appointment &rarr;
+                <button type="submit" id="submitBtn" class="btn btn-primary btn-block" style="padding: 13px; font-size: 15px;">
+                    <i class="fa-solid fa-calendar-check"></i> Confirm &amp; Schedule Appointment &rarr;
                 </button>
             </div>
         </form>
@@ -172,9 +224,11 @@ require_once __DIR__ . '/../includes/header.php';
     <div>
         <div class="card" style="margin-bottom: 20px;">
             <div class="card-header">
-                <h2 class="card-title" style="font-size: 16px;">Appointment Guidelines</h2>
+                <h2 class="card-title" style="font-size: 16px;">
+                    <i class="fa-solid fa-circle-info"></i> Appointment Guidelines
+                </h2>
             </div>
-            <ul style="margin: 0; padding-left: 20px; font-size: 13px; color: var(--gray-700); line-height: 1.6;">
+            <ul style="margin: 0; padding-left: 20px; font-size: 13.5px; color: var(--gray-700); line-height: 1.7;">
                 <li>Please arrive at the clinic <strong>10 minutes prior</strong> to your scheduled time.</li>
                 <li>Check in at the front desk or mobile kiosk using your <strong>Booking Reference</strong> to receive your queue ticket.</li>
                 <li>Cancellations are accepted up to <strong><?php echo $settings['min_cancellation_hours_notice']; ?> hours</strong> before your appointment.</li>
@@ -183,49 +237,17 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
 
         <div class="card" style="background: var(--gray-50); border: 1px dashed var(--gray-300);">
-            <h3 style="margin: 0 0 8px 0; font-size: 14px; color: var(--gray-700);">Patient Information</h3>
-            <div style="font-size: 13px; color: var(--gray-500); line-height: 1.5;">
-                Name: <strong><?php echo htmlspecialchars($user['full_name'], ENT_QUOTES, 'UTF-8'); ?></strong><br>
-                Email: <strong><?php echo htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8'); ?></strong><br>
-                Phone: <strong><?php echo htmlspecialchars($user['phone'], ENT_QUOTES, 'UTF-8'); ?></strong>
+            <h3 style="margin: 0 0 10px 0; font-size: 14px; font-weight: 700; color: var(--gray-800); display: flex; align-items: center; gap: 6px;">
+                <i class="fa-solid fa-user-check"></i> Patient Information
+            </h3>
+            <div style="font-size: 13.5px; color: var(--gray-600); line-height: 1.6;">
+                <div>Name: <strong><?php echo htmlspecialchars($user['full_name'], ENT_QUOTES, 'UTF-8'); ?></strong></div>
+                <div>Email: <strong><?php echo htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8'); ?></strong></div>
+                <div>Phone: <strong><?php echo htmlspecialchars($user['phone'], ENT_QUOTES, 'UTF-8'); ?></strong></div>
             </div>
         </div>
     </div>
 </div>
-
-<style>
-.slot-pill {
-    padding: 10px 8px;
-    text-align: center;
-    border-radius: var(--radius-sm);
-    font-size: 13px;
-    font-weight: 600;
-    transition: all 0.15s ease;
-    border: 1px solid var(--gray-200);
-}
-.slot-available {
-    background: #ffffff;
-    color: var(--primary-dark);
-    border-color: var(--primary);
-}
-.slot-available:hover {
-    background: var(--primary-light);
-    transform: translateY(-1px);
-}
-.slot-pill.active {
-    background: var(--primary) !important;
-    color: #ffffff !important;
-    border-color: var(--primary-dark) !important;
-    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.4);
-}
-.slot-unavailable {
-    background: var(--gray-100);
-    color: var(--gray-400);
-    text-decoration: line-through;
-    cursor: not-allowed;
-    border-color: var(--gray-200);
-}
-</style>
 
 <script>
 function updateSelectedSlot(input) {
@@ -242,46 +264,69 @@ function refreshSlots() {
 
     if (!docId || !dateVal) return;
 
-    container.innerHTML = '<div style="padding: 16px; text-align: center; color: var(--gray-500); font-size: 13px;">&#8987; Checking schedule availability...</div>';
+    container.innerHTML = '<div style="padding: 16px; text-align: center; color: var(--gray-500); font-size: 13px;"><i class="fa-solid fa-spinner fa-spin"></i> Checking schedule availability...</div>';
 
     fetch('<?php echo APP_BASE_URL; ?>/api/get_slots.php?doctor_id=' + encodeURIComponent(docId) + '&date=' + encodeURIComponent(dateVal))
         .then(response => response.json())
         .then(data => {
             if (!data.success || !data.slots || data.slots.length === 0) {
-                container.innerHTML = '<div class="alert alert-info" style="margin-top: 10px;">' + (data.message || 'No scheduled consultation shifts on this day.') + '</div>';
+                container.innerHTML = '<div class="alert alert-info" style="margin-top: 10px;"><span class="alert-icon"><i class="fa-solid fa-circle-info"></i></span><div>' + (data.message || 'No scheduled consultation shifts on this day.') + '</div></div>';
                 return;
             }
 
-            let html = '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 10px; margin-top: 8px;">';
+            const morning = [];
+            const afternoon = [];
             let availableCount = 0;
 
             data.slots.forEach(slot => {
-                if (slot.is_available) {
-                    availableCount++;
-                    html += `
-                        <label style="display: block; cursor: pointer;">
-                            <input type="radio" name="start_time" value="${slot.start_time}" style="display: none;" onchange="updateSelectedSlot(this)" required>
-                            <div class="slot-pill slot-available">${slot.display_time}</div>
-                        </label>
-                    `;
+                const hour = parseInt(slot.start_time.split(':')[0], 10);
+                if (hour < 12) {
+                    morning.push(slot);
                 } else {
-                    const title = slot.is_booked ? 'Already reserved' : 'Slot passed';
-                    html += `<div class="slot-pill slot-unavailable" title="${title}">${slot.display_time}</div>`;
+                    afternoon.push(slot);
                 }
             });
-            html += '</div>';
+
+            const renderGrid = (slots) => {
+                let sHtml = '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 10px; margin-bottom: 14px;">';
+                slots.forEach(slot => {
+                    if (slot.is_available) {
+                        availableCount++;
+                        sHtml += `
+                            <label style="display: block; cursor: pointer; margin: 0;">
+                                <input type="radio" name="start_time" value="${slot.start_time}" style="display: none;" onchange="updateSelectedSlot(this)" required>
+                                <div class="slot-pill slot-available">${slot.display_time}</div>
+                            </label>
+                        `;
+                    } else {
+                        const title = slot.is_booked ? 'Already reserved' : 'Slot passed';
+                        sHtml += `<div class="slot-pill slot-unavailable" title="${title}">${slot.display_time}</div>`;
+                    }
+                });
+                sHtml += '</div>';
+                return sHtml;
+            };
+
+            let html = '';
+            if (morning.length > 0) {
+                html += '<div style="font-size: 11.5px; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.5px; margin: 10px 0 6px 0; display: flex; align-items: center; gap: 6px;"><i class="fa-solid fa-sun" style="color: #f59e0b;"></i> Morning Consultation Slots</div>';
+                html += renderGrid(morning);
+            }
+            if (afternoon.length > 0) {
+                html += '<div style="font-size: 11.5px; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.5px; margin: 10px 0 6px 0; display: flex; align-items: center; gap: 6px;"><i class="fa-solid fa-cloud-sun" style="color: var(--primary);"></i> Afternoon Consultation Slots</div>';
+                html += renderGrid(afternoon);
+            }
 
             if (availableCount === 0) {
-                html += '<div class="alert alert-warning" style="margin-top: 12px;">All consultation slots for this date are booked or have elapsed.</div>';
+                html += '<div class="alert alert-warning" style="margin-top: 12px;"><span class="alert-icon"><i class="fa-solid fa-triangle-exclamation"></i></span><div>All consultation slots for this date are booked or have elapsed.</div></div>';
             }
 
             container.innerHTML = html;
         })
         .catch(err => {
-            container.innerHTML = '<div class="alert alert-danger">Error retrieving doctor availability. Please reload the page.</div>';
+            container.innerHTML = '<div class="alert alert-danger"><span class="alert-icon"><i class="fa-solid fa-circle-xmark"></i></span><div>Error retrieving doctor availability. Please reload the page.</div></div>';
         });
 }
 </script>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
-

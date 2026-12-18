@@ -46,15 +46,18 @@ require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="auth-wrapper" style="max-width: 680px;">
-    <div class="card">
+    <div class="card" style="box-shadow: var(--shadow-md);">
         <div class="auth-header">
+            <div style="width: 52px; height: 52px; border-radius: 14px; background: var(--primary-soft); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 22px; margin: 0 auto 16px auto;">
+                <i class="fa-solid fa-user-plus"></i>
+            </div>
             <h1>Create Your Patient Account</h1>
             <p>Register once to book consultations and monitor live hospital queue tickets</p>
         </div>
 
         <?php if (!empty($generalError)): ?>
             <div class="alert alert-danger">
-                <span>&#10008;</span>
+                <span class="alert-icon"><i class="fa-solid fa-circle-xmark"></i></span>
                 <div><?php echo htmlspecialchars($generalError, ENT_QUOTES, 'UTF-8'); ?></div>
             </div>
         <?php endif; ?>
@@ -77,13 +80,15 @@ require_once __DIR__ . '/includes/header.php';
         <form method="POST" action="register.php" autocomplete="off">
             <?php echo csrfField(); ?>
 
-            <h3 style="font-size: 16px; margin: 0 0 16px 0; color: var(--primary-dark); border-bottom: 2px solid var(--primary-light); padding-bottom: 6px;">
-                1. Account Credentials
-            </h3>
+            <div style="font-size: 15px; font-weight: 800; margin: 0 0 16px 0; color: var(--primary-dark); display: flex; align-items: center; gap: 8px; border-bottom: 2px solid var(--primary-light); padding-bottom: 8px;">
+                <i class="fa-solid fa-shield-halved"></i> 1. Account Credentials
+            </div>
 
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
                 <div class="form-group">
-                    <label for="full_name" class="form-label">Full Legal Name *</label>
+                    <label for="full_name" class="form-label">
+                        <i class="fa-solid fa-user" style="color: var(--primary); margin-right: 4px;"></i> Full Legal Name *
+                    </label>
                     <input 
                         type="text" 
                         id="full_name" 
@@ -94,12 +99,14 @@ require_once __DIR__ . '/includes/header.php';
                         required
                     >
                     <?php if (isset($fieldErrors['full_name'])): ?>
-                        <div class="field-error"><?php echo htmlspecialchars($fieldErrors['full_name'], ENT_QUOTES, 'UTF-8'); ?></div>
+                        <div class="field-error"><i class="fa-solid fa-circle-xmark"></i> <?php echo htmlspecialchars($fieldErrors['full_name'], ENT_QUOTES, 'UTF-8'); ?></div>
                     <?php endif; ?>
                 </div>
 
                 <div class="form-group">
-                    <label for="email" class="form-label">Email Address *</label>
+                    <label for="email" class="form-label">
+                        <i class="fa-solid fa-envelope" style="color: var(--primary); margin-right: 4px;"></i> Email Address *
+                    </label>
                     <input 
                         type="email" 
                         id="email" 
@@ -110,13 +117,15 @@ require_once __DIR__ . '/includes/header.php';
                         required
                     >
                     <?php if (isset($fieldErrors['email'])): ?>
-                        <div class="field-error"><?php echo htmlspecialchars($fieldErrors['email'], ENT_QUOTES, 'UTF-8'); ?></div>
+                        <div class="field-error"><i class="fa-solid fa-circle-xmark"></i> <?php echo htmlspecialchars($fieldErrors['email'], ENT_QUOTES, 'UTF-8'); ?></div>
                     <?php endif; ?>
                 </div>
             </div>
 
             <div class="form-group">
-                <label for="phone" class="form-label">Mobile Phone Number *</label>
+                <label for="phone" class="form-label">
+                    <i class="fa-solid fa-phone" style="color: var(--primary); margin-right: 4px;"></i> Mobile Phone Number *
+                </label>
                 <input 
                     type="tel" 
                     id="phone" 
@@ -127,49 +136,65 @@ require_once __DIR__ . '/includes/header.php';
                     required
                 >
                 <?php if (isset($fieldErrors['phone'])): ?>
-                    <div class="field-error"><?php echo htmlspecialchars($fieldErrors['phone'], ENT_QUOTES, 'UTF-8'); ?></div>
+                    <div class="field-error"><i class="fa-solid fa-circle-xmark"></i> <?php echo htmlspecialchars($fieldErrors['phone'], ENT_QUOTES, 'UTF-8'); ?></div>
                 <?php endif; ?>
             </div>
 
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
                 <div class="form-group">
-                    <label for="password" class="form-label">Password * (Min 8 characters)</label>
-                    <input 
-                        type="password" 
-                        id="password" 
-                        name="password" 
-                        class="form-control <?php echo isset($fieldErrors['password']) ? 'is-invalid' : ''; ?>" 
-                        placeholder="Choose a secure password"
-                        required
-                    >
+                    <label for="password" class="form-label">
+                        <i class="fa-solid fa-lock" style="color: var(--primary); margin-right: 4px;"></i> Password * (Min 8 characters)
+                    </label>
+                    <div class="password-toggle-wrap">
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password" 
+                            class="form-control <?php echo isset($fieldErrors['password']) ? 'is-invalid' : ''; ?>" 
+                            placeholder="Choose a secure password"
+                            required
+                        >
+                        <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('password', this)" aria-label="Toggle password visibility">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
                     <?php if (isset($fieldErrors['password'])): ?>
-                        <div class="field-error"><?php echo htmlspecialchars($fieldErrors['password'], ENT_QUOTES, 'UTF-8'); ?></div>
+                        <div class="field-error"><i class="fa-solid fa-circle-xmark"></i> <?php echo htmlspecialchars($fieldErrors['password'], ENT_QUOTES, 'UTF-8'); ?></div>
                     <?php endif; ?>
                 </div>
 
                 <div class="form-group">
-                    <label for="confirm_password" class="form-label">Confirm Password *</label>
-                    <input 
-                        type="password" 
-                        id="confirm_password" 
-                        name="confirm_password" 
-                        class="form-control <?php echo isset($fieldErrors['confirm_password']) ? 'is-invalid' : ''; ?>" 
-                        placeholder="Re-type password"
-                        required
-                    >
+                    <label for="confirm_password" class="form-label">
+                        <i class="fa-solid fa-lock" style="color: var(--primary); margin-right: 4px;"></i> Confirm Password *
+                    </label>
+                    <div class="password-toggle-wrap">
+                        <input 
+                            type="password" 
+                            id="confirm_password" 
+                            name="confirm_password" 
+                            class="form-control <?php echo isset($fieldErrors['confirm_password']) ? 'is-invalid' : ''; ?>" 
+                            placeholder="Re-type password"
+                            required
+                        >
+                        <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('confirm_password', this)" aria-label="Toggle password visibility">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
                     <?php if (isset($fieldErrors['confirm_password'])): ?>
-                        <div class="field-error"><?php echo htmlspecialchars($fieldErrors['confirm_password'], ENT_QUOTES, 'UTF-8'); ?></div>
+                        <div class="field-error"><i class="fa-solid fa-circle-xmark"></i> <?php echo htmlspecialchars($fieldErrors['confirm_password'], ENT_QUOTES, 'UTF-8'); ?></div>
                     <?php endif; ?>
                 </div>
             </div>
 
-            <h3 style="font-size: 16px; margin: 24px 0 16px 0; color: var(--primary-dark); border-bottom: 2px solid var(--primary-light); padding-bottom: 6px;">
-                2. Patient Healthcare Demographics
-            </h3>
+            <div style="font-size: 15px; font-weight: 800; margin: 24px 0 16px 0; color: var(--primary-dark); display: flex; align-items: center; gap: 8px; border-bottom: 2px solid var(--primary-light); padding-bottom: 8px;">
+                <i class="fa-solid fa-id-card-clip"></i> 2. Patient Healthcare Demographics
+            </div>
 
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
                 <div class="form-group">
-                    <label for="date_of_birth" class="form-label">Date of Birth</label>
+                    <label for="date_of_birth" class="form-label">
+                        <i class="fa-solid fa-calendar" style="color: var(--primary); margin-right: 4px;"></i> Date of Birth
+                    </label>
                     <input 
                         type="date" 
                         id="date_of_birth" 
@@ -180,7 +205,9 @@ require_once __DIR__ . '/includes/header.php';
                 </div>
 
                 <div class="form-group">
-                    <label for="gender" class="form-label">Gender</label>
+                    <label for="gender" class="form-label">
+                        <i class="fa-solid fa-venus-mars" style="color: var(--primary); margin-right: 4px;"></i> Gender
+                    </label>
                     <select id="gender" name="gender" class="form-control">
                         <option value="">-- Select Gender --</option>
                         <option value="male" <?php echo (($formData['gender'] ?? '') === 'male') ? 'selected' : ''; ?>>Male</option>
@@ -191,7 +218,9 @@ require_once __DIR__ . '/includes/header.php';
             </div>
 
             <div class="form-group">
-                <label for="address" class="form-label">Residential Address</label>
+                <label for="address" class="form-label">
+                    <i class="fa-solid fa-location-dot" style="color: var(--primary); margin-right: 4px;"></i> Residential Address
+                </label>
                 <textarea 
                     id="address" 
                     name="address" 
@@ -203,7 +232,9 @@ require_once __DIR__ . '/includes/header.php';
 
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
                 <div class="form-group">
-                    <label for="emergency_contact_name" class="form-label">Emergency Contact Name</label>
+                    <label for="emergency_contact_name" class="form-label">
+                        <i class="fa-solid fa-user-shield" style="color: var(--primary); margin-right: 4px;"></i> Emergency Contact Name
+                    </label>
                     <input 
                         type="text" 
                         id="emergency_contact_name" 
@@ -215,7 +246,9 @@ require_once __DIR__ . '/includes/header.php';
                 </div>
 
                 <div class="form-group">
-                    <label for="emergency_contact_phone" class="form-label">Emergency Contact Phone</label>
+                    <label for="emergency_contact_phone" class="form-label">
+                        <i class="fa-solid fa-phone-volume" style="color: var(--primary); margin-right: 4px;"></i> Emergency Contact Phone
+                    </label>
                     <input 
                         type="tel" 
                         id="emergency_contact_phone" 
@@ -227,19 +260,34 @@ require_once __DIR__ . '/includes/header.php';
                 </div>
             </div>
 
-            <div style="margin-top: 24px;">
-                <button type="submit" class="btn btn-primary btn-block" style="padding: 14px; font-size: 16px;">
-                    Complete Registration &rarr;
+            <div style="margin-top: 26px;">
+                <button type="submit" class="btn btn-primary btn-block" style="padding: 13px; font-size: 15px;">
+                    <i class="fa-solid fa-user-plus"></i> Complete Patient Registration &rarr;
                 </button>
             </div>
         </form>
 
-        <div style="text-align: center; margin-top: 20px; font-size: 14px; color: var(--gray-500);">
-            Already have an account? 
-            <a href="login.php" style="color: var(--primary); font-weight: 600; text-decoration: none;">Sign in here</a>
+        <div style="text-align: center; margin-top: 22px; font-size: 13.5px; color: var(--gray-500);">
+            Already registered with CityCare? 
+            <a href="login.php" style="color: var(--primary); font-weight: 700; text-decoration: none;">Sign in here &rarr;</a>
         </div>
     </div>
 </div>
 
-<?php require_once __DIR__ . '/includes/footer.php'; ?>
+<script>
+function togglePasswordVisibility(fieldId, btn) {
+    var field = document.getElementById(fieldId);
+    var icon = btn.querySelector('i');
+    if (field.type === 'password') {
+        field.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        field.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
+</script>
 
+<?php require_once __DIR__ . '/includes/footer.php'; ?>

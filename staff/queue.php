@@ -153,17 +153,19 @@ require_once __DIR__ . '/../includes/header.php';
 
 <div class="card-header">
     <div>
-        <h1 class="card-title">Queue Calling &amp; Consultation Desk</h1>
+        <h1 class="card-title">
+            <i class="fa-solid fa-bullhorn"></i> Queue Calling &amp; Consultation Desk
+        </h1>
         <p style="margin: 4px 0 0 0; color: var(--gray-500); font-size: 14px;">
             Live consultation room terminal to call arrived patients, manage flow, and discharge visits.
         </p>
     </div>
     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
         <a href="checkin.php" class="btn btn-secondary" style="font-size: 13px;">
-            &#127919; Front Desk Check-In
+            <i class="fa-solid fa-ticket"></i> Front Desk Check-In
         </a>
         <a href="<?php echo APP_BASE_URL; ?>/queue_display.php" target="_blank" class="btn btn-secondary" style="font-size: 13px;">
-            &#128250; Open Lobby Display
+            <i class="fa-solid fa-tv"></i> Open Lobby Display
         </a>
     </div>
 </div>
@@ -174,9 +176,9 @@ require_once __DIR__ . '/../includes/header.php';
         <?php $isActive = ((int)$d['id'] === $selectedDoctorId); ?>
         <a href="queue.php?doctor_id=<?php echo (int)$d['id']; ?>" 
            class="btn <?php echo $isActive ? 'btn-primary' : 'btn-secondary'; ?>" 
-           style="padding: 10px 18px; text-decoration: none; border-radius: 8px; white-space: nowrap;">
-            <div style="font-weight: 700; font-size: 14px;">
-                <?php echo htmlspecialchars($d['room_number'], ENT_QUOTES, 'UTF-8'); ?>
+           style="padding: 10px 18px; text-decoration: none; border-radius: 10px; white-space: nowrap; text-align: left;">
+            <div style="font-weight: 800; font-size: 14px; display: flex; align-items: center; gap: 6px;">
+                <i class="fa-solid fa-door-open"></i> <?php echo htmlspecialchars($d['room_number'], ENT_QUOTES, 'UTF-8'); ?>
             </div>
             <div style="font-size: 12px; opacity: 0.9;">
                 <?php echo htmlspecialchars($d['full_name'], ENT_QUOTES, 'UTF-8'); ?> (<?php echo htmlspecialchars($d['specialty'], ENT_QUOTES, 'UTF-8'); ?>)
@@ -185,17 +187,19 @@ require_once __DIR__ . '/../includes/header.php';
     <?php endforeach; ?>
 </div>
 
-<div class="dashboard-grid">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px;">
     <!-- LEFT COLUMN: Active Consultation Room & Quick Call -->
     <div style="display: flex; flex-direction: column; gap: 24px;">
 
         <!-- CURRENT IN-SERVICE ROOM BOX -->
         <div class="card" style="border: 2px solid <?php echo $currentPatient ? 'var(--primary)' : 'var(--gray-300)'; ?>; background: <?php echo $currentPatient ? '#f0f9ff' : '#ffffff'; ?>;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                    <span style="font-size: 20px;">&#129658;</span>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 36px; height: 36px; border-radius: 8px; background: var(--primary-soft); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 16px;">
+                        <i class="fa-solid fa-user-doctor"></i>
+                    </div>
                     <div>
-                        <h2 style="margin: 0; font-size: 17px; color: var(--gray-900);">
+                        <h2 style="margin: 0; font-size: 17px; font-weight: 800; color: var(--gray-900);">
                             <?php echo htmlspecialchars($selectedDoctor['room_number'], ENT_QUOTES, 'UTF-8'); ?> &bull; 
                             <?php echo htmlspecialchars($selectedDoctor['full_name'], ENT_QUOTES, 'UTF-8'); ?>
                         </h2>
@@ -205,28 +209,28 @@ require_once __DIR__ . '/../includes/header.php';
                     </div>
                 </div>
 
-                <span class="badge" style="background: <?php echo $currentPatient ? 'var(--primary)' : 'var(--gray-200)'; ?>; color: <?php echo $currentPatient ? '#ffffff' : 'var(--gray-600)'; ?>; font-size: 12px; padding: 4px 10px;">
-                    <?php echo $currentPatient ? '● ACTIVE CONSULTATION' : 'IDLE / AVAILABLE'; ?>
+                <span class="badge" style="background: <?php echo $currentPatient ? 'var(--primary)' : 'var(--gray-200)'; ?>; color: <?php echo $currentPatient ? '#ffffff' : 'var(--gray-600)'; ?>; font-size: 11px; padding: 4px 10px;">
+                    <i class="fa-solid fa-circle fa-2xs"></i> <?php echo $currentPatient ? 'ACTIVE CONSULTATION' : 'IDLE / AVAILABLE'; ?>
                 </span>
             </div>
 
             <?php if ($currentPatient): ?>
-                <div style="background: #ffffff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 20px; text-align: center; margin-bottom: 18px;">
-                    <div style="font-size: 13px; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 1px;">
-                        Currently in Room
+                <div style="background: #ffffff; border: 1px solid var(--primary-border); border-radius: 12px; padding: 22px; text-align: center; margin-bottom: 18px; box-shadow: var(--shadow-xs);">
+                    <div style="font-size: 12px; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 1px;">
+                        Currently in Consultation Room
                     </div>
-                    <div style="font-size: 52px; font-weight: 900; color: var(--primary); line-height: 1.1; margin: 8px 0;">
+                    <div style="font-size: 54px; font-weight: 900; color: var(--primary); line-height: 1.1; margin: 8px 0; letter-spacing: 2px;">
                         <?php echo htmlspecialchars($currentPatient['queue_number'], ENT_QUOTES, 'UTF-8'); ?>
                     </div>
-                    <div style="font-size: 18px; font-weight: 700; color: var(--gray-900);">
+                    <div style="font-size: 18px; font-weight: 800; color: var(--gray-900);">
                         <?php echo htmlspecialchars($currentPatient['patient_name'], ENT_QUOTES, 'UTF-8'); ?>
                     </div>
                     <div style="font-size: 13px; color: var(--gray-500); margin-top: 4px;">
                         Ref: <code style="color: var(--primary);"><?php echo htmlspecialchars($currentPatient['booking_reference'], ENT_QUOTES, 'UTF-8'); ?></code> &bull; 
                         Phone: <?php echo htmlspecialchars($currentPatient['patient_phone'] ?? 'N/A', ENT_QUOTES, 'UTF-8'); ?>
                     </div>
-                    <div style="display: inline-block; background: #e0f2fe; color: #0369a1; padding: 4px 12px; border-radius: 9999px; font-size: 12px; font-weight: 600; margin-top: 10px;">
-                        In Service for: <?php echo max(1, (int)$currentPatient['minutes_in_service']); ?> min(s)
+                    <div style="display: inline-flex; align-items: center; gap: 6px; background: #e0f2fe; color: #0369a1; padding: 4px 12px; border-radius: 9999px; font-size: 12px; font-weight: 700; margin-top: 10px;">
+                        <i class="fa-solid fa-stopwatch"></i> In Service: <?php echo max(1, (int)$currentPatient['minutes_in_service']); ?> min(s)
                     </div>
                 </div>
 
@@ -236,8 +240,8 @@ require_once __DIR__ . '/../includes/header.php';
                         <?php echo csrfField(); ?>
                         <input type="hidden" name="action" value="complete_consultation">
                         <input type="hidden" name="queue_id" value="<?php echo (int)$currentPatient['queue_id']; ?>">
-                        <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 12px; background: var(--success); border-color: var(--success); font-weight: 700;">
-                            &#10004; Complete Consultation
+                        <button type="submit" class="btn btn-success btn-block" style="padding: 12px; font-weight: 700;">
+                            <i class="fa-solid fa-circle-check"></i> Complete Consultation
                         </button>
                     </form>
 
@@ -246,16 +250,18 @@ require_once __DIR__ . '/../includes/header.php';
                         <input type="hidden" name="action" value="skip_patient">
                         <input type="hidden" name="queue_id" value="<?php echo (int)$currentPatient['queue_id']; ?>">
                         <input type="hidden" name="reason" value="Patient left or absent during consultation">
-                        <button type="submit" class="btn btn-danger" style="width: 100%; justify-content: center; padding: 12px; font-size: 13px;">
-                            &#9888; Skip Patient
+                        <button type="submit" class="btn btn-danger btn-block" style="padding: 12px; font-size: 13px;">
+                            <i class="fa-solid fa-forward-step"></i> Skip Patient
                         </button>
                     </form>
                 </div>
             <?php else: ?>
-                <div style="text-align: center; padding: 30px 20px; color: var(--gray-500);">
-                    <div style="font-size: 42px; margin-bottom: 8px;">&#128065;</div>
-                    <p style="margin: 0; font-size: 16px; font-weight: 600; color: var(--gray-700);">Room is currently unoccupied</p>
-                    <p style="margin: 4px 0 16px 0; font-size: 13px;">
+                <div style="text-align: center; padding: 36px 20px; color: var(--gray-500);">
+                    <div style="width: 56px; height: 56px; border-radius: 50%; background: var(--gray-100); color: var(--gray-400); display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 14px auto;">
+                        <i class="fa-solid fa-door-open"></i>
+                    </div>
+                    <p style="margin: 0; font-size: 16px; font-weight: 700; color: var(--gray-700);">Room is currently unoccupied</p>
+                    <p style="margin: 4px 0 16px 0; font-size: 13.5px;">
                         <?php if (!empty($waitingPatients)): ?>
                             There are <strong><?php echo count($waitingPatients); ?></strong> patient(s) waiting in line. Click Call Next below.
                         <?php else: ?>
@@ -273,8 +279,8 @@ require_once __DIR__ . '/../includes/header.php';
                         <?php echo csrfField(); ?>
                         <input type="hidden" name="action" value="call_next">
                         <input type="hidden" name="doctor_id" value="<?php echo $selectedDoctorId; ?>">
-                        <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 16px; font-size: 16px; font-weight: 800; letter-spacing: 0.5px;">
-                            &#128227; Call Next Patient (<?php echo htmlspecialchars($nextInLine['queue_number'], ENT_QUOTES, 'UTF-8'); ?> &bull; <?php echo htmlspecialchars($nextInLine['patient_name'], ENT_QUOTES, 'UTF-8'); ?>)
+                        <button type="submit" class="btn btn-primary btn-block" style="padding: 15px; font-size: 15px; font-weight: 800; letter-spacing: 0.3px;">
+                            <i class="fa-solid fa-bullhorn"></i> Call Next Patient (<?php echo htmlspecialchars($nextInLine['queue_number'], ENT_QUOTES, 'UTF-8'); ?> &bull; <?php echo htmlspecialchars($nextInLine['patient_name'], ENT_QUOTES, 'UTF-8'); ?>)
                         </button>
                     </form>
                 </div>
@@ -283,9 +289,9 @@ require_once __DIR__ . '/../includes/header.php';
 
         <!-- RECENTLY COMPLETED TODAY -->
         <div class="card">
-            <h3 style="margin-top: 0; font-size: 16px; color: var(--gray-800); display: flex; justify-content: space-between;">
-                <span>Completed Consultations Today</span>
-                <span class="badge" style="background: var(--gray-100); color: var(--gray-700);"><?php echo count($completedPatients); ?> total</span>
+            <h3 style="margin-top: 0; font-size: 16px; font-weight: 800; color: var(--gray-900); display: flex; justify-content: space-between; align-items: center;">
+                <span><i class="fa-solid fa-check-double" style="color: var(--success); margin-right: 6px;"></i> Completed Today</span>
+                <span class="badge badge-neutral"><?php echo count($completedPatients); ?> total</span>
             </h3>
 
             <?php if (empty($completedPatients)): ?>
@@ -293,13 +299,13 @@ require_once __DIR__ . '/../includes/header.php';
             <?php else: ?>
                 <div style="display: flex; flex-direction: column; gap: 8px;">
                     <?php foreach ($completedPatients as $cp): ?>
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--gray-50); border-radius: 6px; font-size: 13px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--gray-50); border-radius: var(--radius-sm); font-size: 13px;">
                             <div>
-                                <strong style="color: var(--success);">&#10004; <?php echo htmlspecialchars($cp['queue_number'], ENT_QUOTES, 'UTF-8'); ?></strong>
+                                <strong style="color: var(--success);"><i class="fa-solid fa-circle-check"></i> <?php echo htmlspecialchars($cp['queue_number'], ENT_QUOTES, 'UTF-8'); ?></strong>
                                 <span style="margin-left: 8px; color: var(--gray-800); font-weight: 600;"><?php echo htmlspecialchars($cp['patient_name'], ENT_QUOTES, 'UTF-8'); ?></span>
                             </div>
                             <span style="font-size: 11px; color: var(--gray-500);">
-                                <?php echo date('h:i A', strtotime($cp['completed_at'])); ?>
+                                <i class="fa-solid fa-clock"></i> <?php echo date('h:i A', strtotime($cp['completed_at'])); ?>
                             </span>
                         </div>
                     <?php endforeach; ?>
@@ -313,7 +319,7 @@ require_once __DIR__ . '/../includes/header.php';
         <div class="card-header">
             <div>
                 <h2 class="card-title" style="font-size: 17px;">
-                    Waiting Room Queue (<?php echo count($waitingPatients); ?>)
+                    <i class="fa-solid fa-list-ol"></i> Waiting Room Queue (<?php echo count($waitingPatients); ?>)
                 </h2>
                 <p style="margin: 4px 0 0 0; color: var(--gray-500); font-size: 13px;">
                     Patients checked in and waiting for <?php echo htmlspecialchars($selectedDoctor['full_name'], ENT_QUOTES, 'UTF-8'); ?>.
@@ -324,24 +330,26 @@ require_once __DIR__ . '/../includes/header.php';
                     <?php echo csrfField(); ?>
                     <input type="hidden" name="action" value="call_next">
                     <input type="hidden" name="doctor_id" value="<?php echo $selectedDoctorId; ?>">
-                    <button type="submit" class="btn btn-primary" style="font-size: 12px; padding: 6px 12px;">
-                        &#128227; Call Next
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <i class="fa-solid fa-bullhorn"></i> Call Next
                     </button>
                 </form>
             <?php endif; ?>
         </div>
 
         <?php if (empty($waitingPatients)): ?>
-            <div style="text-align: center; padding: 40px 20px; color: var(--gray-500);">
-                <div style="font-size: 42px; margin-bottom: 8px;">&#9749;</div>
-                <p style="margin: 0; font-size: 15px; font-weight: 600;">No patients waiting in queue</p>
+            <div style="text-align: center; padding: 48px 20px; color: var(--gray-500);">
+                <div style="width: 56px; height: 56px; border-radius: 50%; background: var(--gray-100); color: var(--gray-400); display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 16px auto;">
+                    <i class="fa-solid fa-mug-hot"></i>
+                </div>
+                <p style="margin: 0; font-size: 16px; font-weight: 700; color: var(--gray-700);">No patients waiting in queue</p>
                 <p style="margin: 4px 0 16px 0; font-size: 13px;">Use Front-Desk Check-In to issue tickets as patients arrive.</p>
-                <a href="checkin.php" class="btn btn-secondary" style="font-size: 12px;">
-                    &rarr; Go to Check-In Desk
+                <a href="checkin.php" class="btn btn-secondary btn-sm">
+                    <i class="fa-solid fa-ticket"></i> Go to Check-In Desk
                 </a>
             </div>
         <?php else: ?>
-            <div style="overflow-x: auto;">
+            <div class="table-responsive">
                 <table class="table">
                     <thead>
                         <tr>
@@ -362,12 +370,12 @@ require_once __DIR__ . '/../includes/header.php';
                                     </span>
                                 </td>
                                 <td>
-                                    <span class="badge" style="font-size: 15px; font-weight: 800; background: #e0f2fe; color: #0369a1; padding: 4px 10px; border: 1px solid #bae6fd;">
-                                        <?php echo htmlspecialchars($wp['queue_number'], ENT_QUOTES, 'UTF-8'); ?>
+                                    <span class="badge badge-primary" style="font-size: 14px; font-weight: 800; padding: 4px 10px;">
+                                        <i class="fa-solid fa-ticket"></i> <?php echo htmlspecialchars($wp['queue_number'], ENT_QUOTES, 'UTF-8'); ?>
                                     </span>
                                 </td>
                                 <td>
-                                    <div style="font-weight: 600; color: var(--gray-900);">
+                                    <div style="font-weight: 700; color: var(--gray-900);">
                                         <?php echo htmlspecialchars($wp['patient_name'], ENT_QUOTES, 'UTF-8'); ?>
                                     </div>
                                     <div style="font-size: 11px; color: var(--gray-500); font-family: monospace;">
@@ -380,8 +388,8 @@ require_once __DIR__ . '/../includes/header.php';
                                     </span>
                                 </td>
                                 <td>
-                                    <span style="font-size: 12px; color: var(--warning); font-weight: 600;">
-                                        <?php echo (int)$wp['wait_minutes']; ?> min(s)
+                                    <span class="badge badge-warning" style="font-size: 11px;">
+                                        <i class="fa-solid fa-clock"></i> <?php echo (int)$wp['wait_minutes']; ?> min(s)
                                     </span>
                                 </td>
                                 <td style="text-align: right;">
@@ -390,8 +398,8 @@ require_once __DIR__ . '/../includes/header.php';
                                             <?php echo csrfField(); ?>
                                             <input type="hidden" name="action" value="call_next">
                                             <input type="hidden" name="doctor_id" value="<?php echo $selectedDoctorId; ?>">
-                                            <button type="submit" class="btn btn-primary" style="padding: 4px 10px; font-size: 12px; font-weight: 700;">
-                                                &#128227; Call
+                                            <button type="submit" class="btn btn-primary btn-sm">
+                                                <i class="fa-solid fa-bullhorn"></i> Call
                                             </button>
                                         </form>
                                     <?php endif; ?>
@@ -401,8 +409,8 @@ require_once __DIR__ . '/../includes/header.php';
                                         <input type="hidden" name="action" value="skip_patient">
                                         <input type="hidden" name="queue_id" value="<?php echo (int)$wp['queue_id']; ?>">
                                         <input type="hidden" name="reason" value="Patient uncontactable / left waiting room">
-                                        <button type="submit" class="btn btn-secondary" style="padding: 4px 8px; font-size: 11px; color: var(--danger);">
-                                            Skip
+                                        <button type="submit" class="btn btn-secondary btn-sm" style="color: var(--danger); border-color: var(--danger-border);">
+                                            <i class="fa-solid fa-forward-step"></i> Skip
                                         </button>
                                     </form>
                                 </td>
@@ -416,4 +424,3 @@ require_once __DIR__ . '/../includes/header.php';
 </div>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
-

@@ -46,15 +46,18 @@ require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="auth-wrapper">
-    <div class="card">
+    <div class="auth-card">
         <div class="auth-header">
+            <div style="width: 52px; height: 52px; border-radius: 14px; background: var(--primary-soft); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 22px; margin: 0 auto 16px auto;">
+                <i class="fa-solid fa-lock"></i>
+            </div>
             <h1>Sign In to CityCare</h1>
             <p>Access your patient bookings, clinical queues, or administration</p>
         </div>
 
         <?php if (!empty($errorMessage)): ?>
             <div class="alert alert-danger">
-                <span>&#10008;</span>
+                <span class="alert-icon"><i class="fa-solid fa-circle-xmark"></i></span>
                 <div><?php echo htmlspecialchars($errorMessage, ENT_QUOTES, 'UTF-8'); ?></div>
             </div>
         <?php endif; ?>
@@ -78,7 +81,9 @@ require_once __DIR__ . '/includes/header.php';
             <?php echo csrfField(); ?>
 
             <div class="form-group">
-                <label for="email" class="form-label">Email Address</label>
+                <label for="email" class="form-label">
+                    <i class="fa-solid fa-envelope" style="color: var(--primary); margin-right: 4px;"></i> Email Address
+                </label>
                 <input 
                     type="email" 
                     id="email" 
@@ -92,41 +97,50 @@ require_once __DIR__ . '/includes/header.php';
             </div>
 
             <div class="form-group">
-                <label for="password" class="form-label">Password</label>
-                <input 
-                    type="password" 
-                    id="password" 
-                    name="password" 
-                    class="form-control" 
-                    placeholder="Enter your account password"
-                    required
-                >
+                <label for="password" class="form-label">
+                    <i class="fa-solid fa-key" style="color: var(--primary); margin-right: 4px;"></i> Password
+                </label>
+                <div class="password-toggle-wrap">
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        class="form-control" 
+                        placeholder="Enter your account password"
+                        required
+                    >
+                    <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('password', this)" aria-label="Toggle password visibility">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </div>
             </div>
 
             <button type="submit" class="btn btn-primary btn-block" style="padding: 12px; font-size: 15px;">
-                Sign In &rarr;
+                <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In &rarr;
             </button>
         </form>
 
         <!-- Interactive Demo Credentials Helper for Evaluators & Students -->
         <div class="demo-box">
-            <div class="demo-title">&#128273; Fast Evaluation Demo Accounts (Password: <code>Password123!</code>):</div>
+            <div class="demo-title">
+                <i class="fa-solid fa-key"></i> Quick 1-Click Demo Logins (Password: <code>Password123!</code>):
+            </div>
             <div class="demo-pills">
                 <button type="button" class="demo-btn" onclick="fillDemo('admin@citycare.local', 'Password123!')">
-                    Admin Account
+                    <i class="fa-solid fa-shield-halved" style="color: var(--warning);"></i> Admin Account
                 </button>
                 <button type="button" class="demo-btn" onclick="fillDemo('staff@citycare.local', 'Password123!')">
-                    Staff Account
+                    <i class="fa-solid fa-user-nurse" style="color: var(--success);"></i> Staff Account
                 </button>
                 <button type="button" class="demo-btn" onclick="fillDemo('patient@citycare.local', 'Password123!')">
-                    Patient Account
+                    <i class="fa-solid fa-user" style="color: var(--primary);"></i> Patient Account
                 </button>
             </div>
         </div>
 
-        <div style="text-align: center; margin-top: 20px; font-size: 14px; color: var(--gray-500);">
+        <div style="text-align: center; margin-top: 22px; font-size: 13.5px; color: var(--gray-500);">
             Don't have an account yet? 
-            <a href="register.php" style="color: var(--primary); font-weight: 600; text-decoration: none;">Register as a new patient</a>
+            <a href="register.php" style="color: var(--primary); font-weight: 700; text-decoration: none;">Register as a new patient &rarr;</a>
         </div>
     </div>
 </div>
@@ -137,7 +151,20 @@ function fillDemo(email, pass) {
     document.getElementById('password').value = pass;
     document.getElementById('password').focus();
 }
+
+function togglePasswordVisibility(fieldId, btn) {
+    var field = document.getElementById(fieldId);
+    var icon = btn.querySelector('i');
+    if (field.type === 'password') {
+        field.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        field.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
 </script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
-
